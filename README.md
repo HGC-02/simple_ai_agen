@@ -1,3 +1,12 @@
 
 # simple_ai_agen
-just a short porject
+
+## wip:  
+- user func
+- home_page
+
+## done
+
+- calendar (v1)
+- note (v2)
+
