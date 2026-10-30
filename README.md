@@ -1,4 +1,3 @@
-
 # simple_ai_agen
 a ai agen base on [ollama]("https://github.com/ollama/ollama")
 ## wip:  
