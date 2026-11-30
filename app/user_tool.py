@@ -74,15 +74,15 @@ def UDF(chat_history):
     with open(UD,"r") as file:
         try:
           UD_contex = json.load(file)
-          prompt = (f"not allow to run bash, no asking ,just do, base on the the chat history:{chat_history} up date the {UD} \n file{UD}'s contex:\n{UD_contex} \n file{chat_history}'s contex:\n{ch_contex}")
+          prompt = (f"base on the the chat history:{chat_history} up date the {UD} \n file{UD}'s contex:\n{UD_contex} \n file{chat_history}'s contex:\n{ch_contex}\n if have nothing to up date just return nothing")
         except:
           UD_contex={}
-          prompt = (f"not allow to run bash,must use tool, no asking ,just do, base on the the chat history:{chat_history} to make a user data file in json format, file name is {UD} \n file{chat_history}'s contex:\n{ch_contex}")
+          prompt = (f"base on the the chat history:{chat_history} to make a make a markdown formate file to take about the user in the chat \n file{chat_history}'s contex:\n{ch_contex}")
     print(f"UD_contex:{UD_contex}")
     
    
     
-    payload= chat.payload_packer(prompt,tool,sysprompt="you are a ai agent, You must call the add_history tool.you are not allowed to reply with normal text or just in 3 word.")
+    payload= chat.payload_packer(prompt,None)
     print(f" \n \n payload:{payload}")
     message=chat.call(payload)
     print(f" \n \n message from agent:{message}")
