@@ -86,15 +86,10 @@ def UDF(chat_history):
     print(f" \n \n payload:{payload}")
     message=chat.call(payload)
     print(f" \n \n message from agent:{message}")
-    
-    
-    for tool_call in message["tool_calls"]:
-        print(f" \n \n message from agent:{tool_call}")
-        func_name = tool_call["function"]["name"]
-        func_args=tool_call["function"]["arguments"]
-        Add_file(UD,str(func_args.get("contex")))
-    
-    return 
+    new_UD_contex=message['content']
+    with open(UD,"w") as f:
+       f.write(new_UD_contex)
+       
 
 
 
