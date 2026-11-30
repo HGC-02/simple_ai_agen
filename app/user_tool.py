@@ -9,60 +9,6 @@ from pathlib import Path
 import chat
 import time
 
-tool = [
-    {
-    "type": "function",
-    "function": {
-        "name": "udre-write",
-        "description": "rewrite the ud",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                
-                "contex": {
-                    "type": "string",
-                    "description": "the file contex, the content will be write in to the file and it in markdown format",
-                }
-            },
-            "required": [
-                "name",
-                "contex"
-            ],
-        },
-    },
-}
-]
-chatsumtool=[
-    {
-    "type": "function",
-    "function": {
-        "name": "add_history",
-        "description": "add a file with the content to the system and will in put in to a catalog and file_path table in the database",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "tag": {
-                    "type": "string",
-                    "description": "a tag for file",
-                },
-                "contex": {
-                    "type": "string",
-                    "description": "the file contex, the content will be write in to the file",
-                },
-                "title": {
-                    "type": "string",
-                    "description": "the title of the file,simple and easy to understand by both human and ai and only allow VARCHAR(225)",
-                },
-            },
-            "required": [
-                "tag",
-                "contex",
-                "title"
-            ],
-        },
-    },
-}
-]
 
 OLLAMA_URL = settings.chat.url_api()
 MODEL_NAME = settings.chat.model_name()
@@ -180,5 +126,5 @@ def Chat_sum(chat_history):
 #by 3 way push 1.make contex 2.make a tag for them 3.add both contex and tag into a sql database with a file path to the contex file
 
 
-#UDF(chat_history=(current_dir / "chat_history.json"))
+UDF(chat_history=(current_dir / "chat_history.json"))
 Chat_sum(chat_history=(current_dir / "chat_history.json"))
