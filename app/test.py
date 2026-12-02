@@ -1,10 +1,6 @@
-from pathlib import Path
-import init_database as init_db
-import sqlite3
-current_dir = Path(__file__).resolve().parent
-UD = current_dir  / "UD.json"
-his= current_dir / "history"
-data_base=his/"history.db"
+import tool
 
-x=init_db.file_path(data_base)
-print(x)
+a=tool.get_arched_history.get_by_tag("**Tag:** testing_notes")
+print(f"get_by_tag:{a}")
+b=tool.get_arched_history.get_contex(a[0][0])
+print(f"get_contex:{b}")

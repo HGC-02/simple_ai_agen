@@ -19,22 +19,24 @@ class get_arched_history:
       f.close
     init_db.file_path(sql_dir)
     init_db.catalog(sql_dir)
-  def get_by_tag(tag):
+  def get_by_tag(tag,with_title=True,with_time=True,with_id=True):
     self=get_arched_history
     curr=self.sql.cursor()
-    ans=curr.execute("SELECT * FROM catalog WHERE tag = ?",(tag)).fetchall()
+
+    ans=curr.execute("SELECT * FROM catalog WHERE tag = ?",(tag,)).fetchall()
     return ans
     
   def get_contex_title(id,by="id"):
     self=get_arched_history
     curr=self.sql.cursor()
-    ans=curr.execute(f"SELECT title_of_history FROM summaries WHERE {by} = ?",
-    (id)).fetchall
+    ans=curr.execute(f"SELECT title FROM catalog WHERE {by} = ?",
+    (id,)).fetchall
     return ans
   def get_contex(title):
     self=get_arched_history
     curr=self.sql.cursor()
-    file_name=curr.execute(f"SELECT file_name FROM file_lib WHERE title_of_history = ? ",(title)).fetchall
+    file_name=curr.execute(f"SELECT path FROM file_path WHERE title = ? ",(title,)).fetchall
+    return file_name
     with open(file_name,"r") as f:
       return f
 def get_current_chat_history():
