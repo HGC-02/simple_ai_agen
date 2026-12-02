@@ -9,60 +9,6 @@ from pathlib import Path
 import chat
 import time
 
-tool = [
-    {
-    "type": "function",
-    "function": {
-        "name": "udre-write",
-        "description": "rewrite the ud",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                
-                "contex": {
-                    "type": "string",
-                    "description": "the file contex, the content will be write in to the file and it in markdown format",
-                }
-            },
-            "required": [
-                "name",
-                "contex"
-            ],
-        },
-    },
-}
-]
-chatsumtool=[
-    {
-    "type": "function",
-    "function": {
-        "name": "add_history",
-        "description": "add a file with the content to the system and will in put in to a catalog and file_path table in the database",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "tag": {
-                    "type": "string",
-                    "description": "a tag for file",
-                },
-                "contex": {
-                    "type": "string",
-                    "description": "the file contex, the content will be write in to the file",
-                },
-                "title": {
-                    "type": "string",
-                    "description": "the title of the file,simple and easy to understand by both human and ai and only allow VARCHAR(225)",
-                },
-            },
-            "required": [
-                "tag",
-                "contex",
-                "title"
-            ],
-        },
-    },
-}
-]
 
 OLLAMA_URL = settings.chat.url_api()
 MODEL_NAME = settings.chat.model_name()
@@ -123,32 +69,32 @@ def main():
 
 def UDF(chat_history):
     with open(chat_history,"r") as file:
-       ch_contex = json.load(file)
+      ch_contex = json.load(file)
 
     with open(UD,"r") as file:
         try:
-          UD_contex = json.load(file)
-          prompt = (f"not allow to run bash, no asking ,just do, base on the the chat history:{chat_history} up date the {UD} \n file{UD}'s contex:\n{UD_contex} \n file{chat_history}'s contex:\n{ch_contex}")
+          UD_contex = file.write()
+          
+          
         except:
-          UD_contex={}
-          prompt = (f"not allow to run bash,must use tool, no asking ,just do, base on the the chat history:{chat_history} to make a user data file in json format, file name is {UD} \n file{chat_history}'s contex:\n{ch_contex}")
+          
+          UD_contex=None
+    if UD_contex:
+      prompt = (f"base on the the chat history:{chat_history} up date the {UD} \n file{UD}'s contex:\n{UD_contex} \n file{chat_history}'s contex:\n{ch_contex}\n if have nothing to up date just return 'NULL'")
+    else:
+      prompt = (f"base on the the chat history:{chat_history} to make a make a markdown formate file to take about the user in the chat \n file{chat_history}'s contex:\n{ch_contex}")	
     print(f"UD_contex:{UD_contex}")
     
    
     
-    payload= chat.payload_packer(prompt,tool,sysprompt="you are a ai agent, You must call the add_history tool.you are not allowed to reply with normal text or just in 3 word.")
+    payload= chat.payload_packer(prompt,None)
     print(f" \n \n payload:{payload}")
     message=chat.call(payload)
     print(f" \n \n message from agent:{message}")
-    
-    
-    for tool_call in message["tool_calls"]:
-        print(f" \n \n message from agent:{tool_call}")
-        func_name = tool_call["function"]["name"]
-        func_args=tool_call["function"]["arguments"]
-        Add_file(UD,str(func_args.get("contex")))
-    
-    return 
+    new_UD_contex=message['content']
+    if new_UD_contex != 'NULL':
+      Add_file(UD,new_UD_contex)
+       
 
 
 
@@ -158,7 +104,7 @@ def UDF(chat_history):
 def Chat_sum(chat_history):
     name = (his/f"{UID()}.md")
     with open(chat_history,"r") as file:
-       ch_contex = json.load(file)
+      ch_contex = json.load(file)
 
     prompt = (f"base on the the chat history:{chat_history} to make a summaries and put it into Markdown format and only need the summaries \n file{chat_history}:\n{ch_contex}")
     payload=chat.payload_packer(prompt)
@@ -180,5 +126,5 @@ def Chat_sum(chat_history):
 #by 3 way push 1.make contex 2.make a tag for them 3.add both contex and tag into a sql database with a file path to the contex file
 
 
-#UDF(chat_history=(current_dir / "chat_history.json"))
+UDF(chat_history=(current_dir / "chat_history.json"))
 Chat_sum(chat_history=(current_dir / "chat_history.json"))
