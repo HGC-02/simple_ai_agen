@@ -69,15 +69,20 @@ def main():
 
 def UDF(chat_history):
     with open(chat_history,"r") as file:
-       ch_contex = json.load(file)
+      ch_contex = json.load(file)
 
     with open(UD,"r") as file:
         try:
-          UD_contex = json.load(file)
-          prompt = (f"base on the the chat history:{chat_history} up date the {UD} \n file{UD}'s contex:\n{UD_contex} \n file{chat_history}'s contex:\n{ch_contex}\n if have nothing to up date just return nothing")
+          UD_contex = file.write()
+          
+          
         except:
-          UD_contex={}
-          prompt = (f"base on the the chat history:{chat_history} to make a make a markdown formate file to take about the user in the chat \n file{chat_history}'s contex:\n{ch_contex}")
+          
+          UD_contex=None
+    if UD_contex:
+      prompt = (f"base on the the chat history:{chat_history} up date the {UD} \n file{UD}'s contex:\n{UD_contex} \n file{chat_history}'s contex:\n{ch_contex}\n if have nothing to up date just return 'NULL'")
+    else:
+      prompt = (f"base on the the chat history:{chat_history} to make a make a markdown formate file to take about the user in the chat \n file{chat_history}'s contex:\n{ch_contex}")	
     print(f"UD_contex:{UD_contex}")
     
    
@@ -87,8 +92,8 @@ def UDF(chat_history):
     message=chat.call(payload)
     print(f" \n \n message from agent:{message}")
     new_UD_contex=message['content']
-    with open(UD,"w") as f:
-       f.write(new_UD_contex)
+    if new_UD_contex != 'NULL':
+      Add_file(UD,new_UD_contex)
        
 
 
@@ -99,7 +104,7 @@ def UDF(chat_history):
 def Chat_sum(chat_history):
     name = (his/f"{UID()}.md")
     with open(chat_history,"r") as file:
-       ch_contex = json.load(file)
+      ch_contex = json.load(file)
 
     prompt = (f"base on the the chat history:{chat_history} to make a summaries and put it into Markdown format and only need the summaries \n file{chat_history}:\n{ch_contex}")
     payload=chat.payload_packer(prompt)
