@@ -2,16 +2,45 @@ import json
 import subprocess
 import requests
 import os
+import sqlite3 
 import setting_funtion as settings
 from pathlib import Path
+import init_database as init_db
 
+current_dir = Path(__file__).resolve().parent
 
-
-def get_history_name():
-  pass
-def get_chat_history():
-  pass
-
+class get_arched_history:
+  
+  sql_dir= current_dir / "history" / "history.db"
+  try:
+    sql=sqlite3.connect(sql_dir)
+  except:
+    with open(sql_dir,"w") as f:
+      f.close
+    init_db.file_path(sql_dir)
+    init_db.catalog(sql_dir)
+  def get_by_tag(tag):
+    self=get_arched_history
+    curr=self.sql.cursor()
+    ans=curr.execute("SELECT * FROM catalog WHERE tag = ?",(tag)).fetchall()
+    return ans
+    
+  def get_contex_title(id,by="id"):
+    self=get_arched_history
+    curr=self.sql.cursor()
+    ans=curr.execute(f"SELECT title_of_history FROM summaries WHERE {by} = ?",
+    (id)).fetchall
+    return ans
+  def get_contex(title):
+    self=get_arched_history
+    curr=self.sql.cursor()
+    file_name=curr.execute(f"SELECT file_name FROM file_lib WHERE title_of_history = ? ",(title)).fetchall
+    with open(file_name,"r") as f:
+      return f
+def get_current_chat_history():
+  with open((current_dir/"chat_history.json","r")) as f:
+    hist=f
+  return hist
 # function of tools
 def save_to_topic_note(topic, filename, content):
   # 防禦性檢查：若 topic 或 filename 丟失或為 None 賦予預設值

@@ -1,39 +1,59 @@
+import init_database as init_db
 import json
 import os
 import setting_funtion as settings
 import requests
+import sqlite3
+from datetime import datetime,timezone
 from pathlib import Path
 import chat
+import time
+
+
 OLLAMA_URL = settings.chat.url_api()
 MODEL_NAME = settings.chat.model_name()
 current_dir = Path(__file__).resolve().parent
-UD = current_dir  / "UD.json"
-# add another tool list tool:[modifly_file]
+UD = current_dir  / "UD.md"
+his= current_dir / "history"
+data_base=his/"history.db"
 
-tool={
-    "type": "function",
-    "function": {
-        "name": "write_file",
-        "description": "將指定的內容寫入或覆蓋到目標檔案中",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "file_name": {
-                    "type": "string",
-                    "description": "要寫入的檔案名稱或路徑"
-                },
-                "contex": {
-                    "type": "string",
-                    "description": "要寫入檔案的內容"
-                }
-            },
-            "required": [
-                "file_name",
-                "contex"
-            ],
-        },
-    },
-}
+
+def UID():
+    return str(time.time()%7*time.time()%2024)
+def Add_file(file_name:str,contex):
+    print(f"file name:{file_name} \n file conxet{contex} \n should i change Y/N? \n your anser:")
+    x = input()
+    if x == "Y" or x == "y":
+      #switch to with methon(done)
+      with open(file_name,"w") as f:
+        f.write(contex)
+
+    else:
+       print("ok remain unchange")
+
+class ai_sql:
+    
+    def add_sql_history(title,type_name,name):
+        
+        try:
+            connect=sqlite3.connect(data_base)
+        except:
+            with open(data_base,"w") as f:
+               f.close
+            init_db.catalog(data_base)
+            init_db.file_path(data_base)
+            
+        curr=connect.cursor()
+        curr.execute("CREATE TABLE IF NOT EXISTS catalog (id INTEGER PRIMARY KEY,time VARCHAR(13),title VARCHAR(225),tag);")
+        connect.commit()
+        curr.execute("CREATE TABLE IF NOT EXISTS file_path (id INTEGER PRIMARY KEY,title VARCHAR(255),path)")#name file path (id PK ,title FK ,path(path return to ai))
+        connect.commit()
+        curr.execute("INSERT INTO catalog (title,tag)VALUES(?,?)",(title,type_name))#add in sql catlog
+        connect.commit()
+        curr.execute("INSERT INTO file_path (title,path)VALUES(?,?)",(title,name))#add in file_path
+        connect.commit()
+        connect.close()
+
 def main():
     while True:
         user_input=input("what tool you want to run:")
@@ -48,67 +68,63 @@ def main():
 
 
 def UDF(chat_history):
+    with open(chat_history,"r") as file:
+      ch_contex = json.load(file)
+
     with open(UD,"r") as file:
         try:
-          UD_contex = json.load(file)
-        except:
-          UD_contex="new user no data about him/her"
+          UD_contex = file.write()
           
-    with open(chat_history,"r") as file:
-       ch_contex = json.load(file)
-
-    prompt = (f"not allow to run bash, no asking ,just do, base on the the chat history:{chat_history} up date the {UD} \n file{UD}'s contex:\n{UD_contex} \n file{chat_history}'s contex:\n{ch_contex}")
-    print(chat.chat_with_agent(prompt))
-
-
-def file(file_name:str,contex):
-    print(f"file name:{file_name} \n file conxet{contex} \n are you should i change Y/N? \n your anser:")
-    x = input()
-    if x == "Y" or x == "y":
-      fd = os.open(file_name, os.O_WRONLY | os.O_CREAT)
-      byte_data = contex.encode("utf-8")
-      bytes_written = os.write(fd, byte_data)
-
+          
+        except:
+          
+          UD_contex=None
+    if UD_contex:
+      prompt = (f"base on the the chat history:{chat_history} up date the {UD} \n file{UD}'s contex:\n{UD_contex} \n file{chat_history}'s contex:\n{ch_contex}\n if have nothing to up date just return 'NULL'")
     else:
-       print("ok remain unchange")
+      prompt = (f"base on the the chat history:{chat_history} to make a make a markdown formate file to take about the user in the chat \n file{chat_history}'s contex:\n{ch_contex}")	
+    print(f"UD_contex:{UD_contex}")
+    
+   
+    
+    payload= chat.payload_packer(prompt,None)
+    print(f" \n \n payload:{payload}")
+    message=chat.call(payload)
+    print(f" \n \n message from agent:{message}")
+    new_UD_contex=message['content']
+    if new_UD_contex != 'NULL':
+      Add_file(UD,new_UD_contex)
+       
+
 
 
 
 # add a chat summaries
 
 def Chat_sum(chat_history):
+    name = (his/f"{UID()}.md")
     with open(chat_history,"r") as file:
-       ch_contex = json.load(file)
+      ch_contex = json.load(file)
 
-    prompt = (f"base on the the chat history make a summaries and use about 10 to 250 word to explan the chat, mostly is mark the informations \n file{chat_history}:\n{ch_contex}")
-    messages = [{"role": "user", "content": prompt}]
-    
-    
+    prompt = (f"base on the the chat history:{chat_history} to make a summaries and put it into Markdown format and only need the summaries \n file{chat_history}:\n{ch_contex}")
+    payload=chat.payload_packer(prompt)
+    message = chat.call(payload)
+    contex = message.get("content")
 
-    
-    payload = {
-              "model": MODEL_NAME,
-              "messages": messages,
-              "tools": tool,
-              "stream": False,
-          }
-    response = requests.post(OLLAMA_URL, json=payload).json()
-    message = response.get("message", {})
+    prompt = (f"base on the the chat history:{chat_history} to make a tag for the summaries and only need the tag \n file{chat_history}:\n{ch_contex}\n summaries:\n{contex}")
+    payload=chat.payload_packer(prompt)
+    message = chat.call(payload)
+    tag = message.get("content")
 
-    if message.get("tool_calls"):
-        messages.append(message)
-    
-        for tool_call in message["tool_calls"]:
-          func_name = tool_call["function"]["name"]
-          func_args = tool_call["function"]["arguments"]
+    prompt = (f"base on the the chat history:{chat_history} to make a title for the summaries and only need the title \n file{chat_history}:\n{ch_contex}\n summaries:\n{contex}\n tag:\n{tag}")
+    payload=chat.payload_packer(prompt)
+    message = chat.call(payload)
+    title = message.get("content")
 
-          output=[
-             func_args.get("file_name"),
-             func_args.get("contex")
-          ]
-    messages.append(
-              {
-                  "role": "tool",
-                  "content": output,
-              }
-          )
+    ai_sql.add_sql_history(title=title,type_name=tag,name=str(name))
+    Add_file(str(name),contex)
+#by 3 way push 1.make contex 2.make a tag for them 3.add both contex and tag into a sql database with a file path to the contex file
+
+
+UDF(chat_history=(current_dir / "chat_history.json"))
+Chat_sum(chat_history=(current_dir / "chat_history.json"))

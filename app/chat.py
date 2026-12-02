@@ -16,21 +16,32 @@ with open(tools_file, 'r') as file:
 
 #--- move ---
 #--- rebuild ---
-def payload_packer(prompt,tools_list):
+def payload_packer(prompt, tools_list=None, sysprompt=None, force_tool=None):
   messages = [{"role": "user", "content": prompt}]
+  if sysprompt:
+    messages.insert(0, {"role": "system", "content": sysprompt})
 
   payload = {
       "model": MODEL_NAME,
       "messages": messages,
-      "tools": tools,
+      "tools": tools_list,
       "stream": False,
   }
+  if force_tool:
+    payload["tool_choice"] = force_tool
   return payload
 
 def call(payload):
-  response = requests.post(OLLAMA_URL, json=payload).json()
-  message = response.get("message", {})
-  return message
+  while True:
+    try:
+      response = requests.post(OLLAMA_URL, json=payload).json()
+      break
+    except requests.exceptions.RequestException as e:
+      print(f"Request failed: {e}. Retrying...")
+  
+  if "choices" in response:
+    return response["choices"][0].get("message", {})
+  return response.get("message", {})
 
 def chat_with_agent(prompt,tools=tools):
   
