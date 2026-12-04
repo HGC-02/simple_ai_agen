@@ -23,7 +23,7 @@ class get_arched_history:
     self=get_arched_history
     curr=self.sql.cursor()
 
-    ans=curr.execute("SELECT * FROM catalog WHERE tag = ?",(tag,)).fetchall()
+    ans=curr.execute("SELECT title FROM catalog WHERE tag = ?",(tag,)).fetchall()
     return ans
     
   def get_contex_title(id,by="id"):
@@ -35,10 +35,10 @@ class get_arched_history:
   def get_contex(title):
     self=get_arched_history
     curr=self.sql.cursor()
-    file_name=curr.execute(f"SELECT path FROM file_path WHERE title = ? ",(title,)).fetchall
-    return file_name
-    with open(file_name,"r") as f:
-      return f
+    file_name=curr.execute(f"SELECT path FROM file_path WHERE title = ? ",(title,)).fetchall()
+    #print(f"file_name:{file_name}")
+    with open((current_dir / "history")/ file_name[0][0],"r") as f:
+      return f.read()
 def get_current_chat_history():
   with open((current_dir/"chat_history.json","r")) as f:
     hist=f

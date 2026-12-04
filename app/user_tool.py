@@ -102,7 +102,7 @@ def UDF(chat_history):
 # add a chat summaries
 
 def Chat_sum(chat_history):
-    name = (his/f"{UID()}.md")
+    name = (f"{UID()}.md")
     with open(chat_history,"r") as file:
       ch_contex = json.load(file)
 
@@ -111,20 +111,20 @@ def Chat_sum(chat_history):
     message = chat.call(payload)
     contex = message.get("content")
 
-    prompt = (f"base on the the chat history:{chat_history} to make a tag for the summaries and only need the tag \n file{chat_history}:\n{ch_contex}\n summaries:\n{contex}")
+    prompt = (f"base on the the chat history:{chat_history} to make a tag for the summaries and only need the tag,you can not use the symbol like {"!@#$%^&&**()_+""'':;"} \n file{chat_history}:\n{ch_contex}\n summaries:\n{contex}")
     payload=chat.payload_packer(prompt)
     message = chat.call(payload)
     tag = message.get("content")
 
-    prompt = (f"base on the the chat history:{chat_history} to make a title for the summaries and only need the title \n file{chat_history}:\n{ch_contex}\n summaries:\n{contex}\n tag:\n{tag}")
+    prompt = (f"base on the the chat history:{chat_history} to make a title for the summaries and only need the title,you can not use the symbol like {"!@#$%^&&**()_+""'':;"} \n file{chat_history}:\n{ch_contex}\n summaries:\n{contex}\n tag:\n{tag}")
     payload=chat.payload_packer(prompt)
     message = chat.call(payload)
     title = message.get("content")
 
     ai_sql.add_sql_history(title=title,type_name=tag,name=str(name))
-    Add_file(str(name),contex)
+    Add_file(str((his / name)),contex)
 #by 3 way push 1.make contex 2.make a tag for them 3.add both contex and tag into a sql database with a file path to the contex file
 
 
-UDF(chat_history=(current_dir / "chat_history.json"))
+#UDF(chat_history=(current_dir / "chat_history.json"))
 Chat_sum(chat_history=(current_dir / "chat_history.json"))
