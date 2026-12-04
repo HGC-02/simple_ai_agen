@@ -1,11 +1,13 @@
 import json
+from pathlib import Path 
 
-#env var
-
-#---
 #glb_code
-with open('setting.json','r') as file:
-            setting = json.load(file)
+
+current_dir = Path(__file__).resolve().parent
+setting_file = current_dir  /'setting.json'
+
+with open(setting_file,'r') as file:
+        setting = json.load(file)
 #---
 class chat:
     def url_api():

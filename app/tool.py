@@ -2,18 +2,47 @@ import json
 import subprocess
 import requests
 import os
+import sqlite3 
 import setting_funtion as settings
+from pathlib import Path
+import init_database as init_db
 
-OLLAMA_URL = settings.chat.url_api()
-MODEL_NAME = settings.chat.model_name()
+current_dir = Path(__file__).resolve().parent
 
-with open('tools_list.json', 'r') as file:
-    tools = json.load(file)
-def get_history_name():
-  pass
-def get_chat_history():
-  pass
+class get_arched_history:
+  
+  sql_dir= current_dir / "history" / "history.db"
+  try:
+    sql=sqlite3.connect(sql_dir)
+  except:
+    with open(sql_dir,"w") as f:
+      f.close
+    init_db.file_path(sql_dir)
+    init_db.catalog(sql_dir)
+  def get_by_tag(tag,with_title=True,with_time=True,with_id=True):
+    self=get_arched_history
+    curr=self.sql.cursor()
 
+    ans=curr.execute("SELECT title FROM catalog WHERE tag = ?",(tag,)).fetchall()
+    return ans
+    
+  def get_contex_title(id,by="id"):
+    self=get_arched_history
+    curr=self.sql.cursor()
+    ans=curr.execute(f"SELECT title FROM catalog WHERE {by} = ?",
+    (id,)).fetchall
+    return ans
+  def get_contex(title):
+    self=get_arched_history
+    curr=self.sql.cursor()
+    file_name=curr.execute(f"SELECT path FROM file_path WHERE title = ? ",(title,)).fetchall()
+    #print(f"file_name:{file_name}")
+    with open((current_dir / "history")/ file_name[0][0],"r") as f:
+      return f.read()
+def get_current_chat_history():
+  with open((current_dir/"chat_history.json","r")) as f:
+    hist=f
+  return hist
 # function of tools
 def save_to_topic_note(topic, filename, content):
   # 防禦性檢查：若 topic 或 filename 丟失或為 None 賦予預設值
@@ -139,25 +168,9 @@ def get_calendar():
 
 
 
-
-# 2. 與 Ollama 互動的主迴圈
-def chat_with_agent(prompt):
-  messages = [{"role": "user", "content": prompt}]
-
-  payload = {
-      "model": MODEL_NAME,
-      "messages": messages,
-      "tools": tools,
-      "stream": False,
-  }
-
-  response = requests.post(OLLAMA_URL, json=payload).json()
-  message = response.get("message", {})
-
-  if message.get("tool_calls"):
-    messages.append(message)
-
-    for tool_call in message["tool_calls"]:
+def main(tool):
+    messages = []
+    for tool_call in tool["tool_calls"]:
       func_name = tool_call["function"]["name"]
       func_args = tool_call["function"]["arguments"]
 
@@ -192,17 +205,4 @@ def chat_with_agent(prompt):
               "content": str(output),
           }
       )
-
-    final_payload = {
-        "model": MODEL_NAME,
-        "messages": messages,
-        "stream": False,
-    }
-    final_response = requests.post(OLLAMA_URL, json=final_payload).json()
-    #print(final_payload)
-    return(f"\n[Agent 回答]: {final_response.get('message', {}).get('content')}")
-
-  else:
-    return(f"\n[Agent 回答]: {message.get('content')}")
-  
-
+      return messages
