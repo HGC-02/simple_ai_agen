@@ -6,7 +6,7 @@ import sqlite3
 import setting_funtion as settings
 from pathlib import Path
 import init_database as init_db
-
+# rewrite all
 current_dir = Path(__file__).resolve().parent
 
 class get_arched_history:

@@ -13,9 +13,8 @@ current_dir = Path(__file__).resolve().parent
 tools_file = current_dir  / 'tools_list.json'
 with open(tools_file, 'r') as file:
     tools = json.load(file)
+#^-------- change to dir------------^
 
-#--- move ---
-#--- rebuild ---
 def payload_packer(prompt, tools_list=None, sysprompt=None, force_tool=None):
   messages = [{"role": "user", "content": prompt}]
   if sysprompt:

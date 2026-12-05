@@ -12,7 +12,7 @@ user_json_file = "user_input_history.json"
 
 ai_json_path = os.path.join(current_dir, ai_json_file)
 user_json_path = os.path.join(current_dir, user_json_file)
-
+#^-------- change to pathlib------------^
 def main():
   if True:
     while True:
