@@ -1,5 +1,5 @@
-import locai
-import user_tool
+from chat import locai
+import app.main.user_tool as user_tool
 
 command_array=["user tool","loc ai"]
 command_dis=["enter user tool","enter loc ai chat room"]
