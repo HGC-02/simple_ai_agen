@@ -27,7 +27,7 @@ sys.path.append(str(main))
 import setting_funtion as settings
 sys.path.append(str(tool))
 import tool
-
+sys.path.append(str(current_dir))
 
 messages = []
 OLLAMA_URL = settings.chat.url_api()
