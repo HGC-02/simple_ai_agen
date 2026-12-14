@@ -1,4 +1,4 @@
-import chat
+from main.chat import chat
 import subprocess
 import json
 import os

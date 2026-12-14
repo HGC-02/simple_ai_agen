@@ -6,34 +6,17 @@ import os
 import sys
 from pathlib import Path
 
-current_dir = Path(__file__).resolve().parent
-os.chdir(current_dir)
-for _ in range(3):
-  current_check_dir = Path.cwd()
-  
-  # 1. 只取得當前目錄的「檔案名稱」清單
-  file_names = [f.name for f in current_check_dir.iterdir() if f.is_file()]
-  print (file_names)
-  # 2. 如果有找到 'x'，直接跳出迴圈（停止 cd ..）
-  if 'root_path.py' in file_names:
-      sys.path.append(str(current_check_dir))
-      print(f'found{current_check_dir}')
-      break
-  else:
-    print(current_check_dir)
-  os.chdir(current_check_dir.parent)
-from root_path import * 
-sys.path.append(str(main))
-import setting_funtion as settings
-sys.path.append(str(tool))
-import tool
-sys.path.append(str(current_dir))
+
+from main import setting_funtion as settings
+
+from main.tool import tool
+
 
 messages = []
 OLLAMA_URL = settings.chat.url_api()
 MODEL_NAME = settings.chat.model_name()
- 
-tools_file = current_dir  / 'tools_list.json'
+
+tools_file =  Path(os.getcwd()) / 'main/tool/tools_list.json'
 with open(tools_file, 'r') as file:
     tools = json.load(file)
 #^-------- change to dir------------^

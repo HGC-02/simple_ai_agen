@@ -1,20 +1,20 @@
-import init_database as init_db
+from main import init_database as init_db
 import json
 import os
-import app.main.setting_funtion as settings
+from main import setting_funtion as settings
 import requests
 import sqlite3
 from datetime import datetime,timezone
 from pathlib import Path
-import chat
+from main.chat import chat
 import time
 
 
 OLLAMA_URL = settings.chat.url_api()
 MODEL_NAME = settings.chat.model_name()
-current_dir = Path(__file__).resolve().parent
-UD = current_dir  / "UD.md"
-his= current_dir / "history"
+userdata = Path(os.getcwd())/'user_data'
+UD = userdata / "use_data/UD.md"
+his= userdata / "history"
 data_base=his/"history.db"
 
 
@@ -126,5 +126,3 @@ def Chat_sum(chat_history):
 #by 3 way push 1.make contex 2.make a tag for them 3.add both contex and tag into a sql database with a file path to the contex file
 
 
-#UDF(chat_history=(current_dir / "chat_history.json"))
-Chat_sum(chat_history=(current_dir / "chat_history.json"))

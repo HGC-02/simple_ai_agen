@@ -5,27 +5,8 @@ import os
 import sqlite3 
 import sys
 from pathlib import Path
-
-current_dir = Path(__file__).resolve().parent
-os.chdir(current_dir)
-for _ in range(3):
-  current_check_dir = Path.cwd()
-  
-  # 1. 只取得當前目錄的「檔案名稱」清單
-  file_names = [f.name for f in current_check_dir.iterdir() if f.is_file()]
-  print (file_names)
-  # 2. 如果有找到 'x'，直接跳出迴圈（停止 cd ..）
-  if 'root_path.py' in file_names:
-      sys.path.append(str(current_check_dir))
-      print(f'found{current_check_dir}')
-      break
-  else:
-    print(current_check_dir)
-  os.chdir(current_check_dir.parent)
-from root_path import * 
-# rewrite all
-current_dir = Path(__file__).resolve().parent
-
+current_dir=os.getcwd()
+history=Path(current_dir)/"user_data/history"
 class get_arched_history:
   
   sql_dir= history/ "history.db"
