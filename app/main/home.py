@@ -24,7 +24,7 @@ def main():
         uip=input("user:")
         if uip == "home":
             home()
-        elif uip == "help ":
+        elif uip == "help":
             help()
         elif uip  == "user tool":
             user_tool.main()

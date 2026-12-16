@@ -12,6 +12,8 @@ import time
 
 OLLAMA_URL = settings.chat.url_api()
 MODEL_NAME = settings.chat.model_name()
+
+current_dir=Path(os.getcwd())
 userdata = Path(os.getcwd())/'user_data'
 UD = userdata / "use_data/UD.md"
 his= userdata / "history"
@@ -58,9 +60,9 @@ def main():
     while True:
         user_input=input("what tool you want to run:")
         if user_input == "udf":
-           UDF(current_dir / "chat_history.json")
+           UDF(current_dir / "main/chat/chat_history.json")
         elif user_input == "Chat_sum":
-           Chat_sum(current_dir / "chat_history.json")
+           Chat_sum(current_dir / "main/chat/chat_history.json")
         elif user_input == "/home":
            return True
         else:

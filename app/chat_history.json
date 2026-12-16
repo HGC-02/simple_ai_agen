@@ -1,0 +1,9 @@
+[
+    [
+        {
+            "type": "ai response",
+            "user": "exit",
+            "inform": "\n[Agent]: 退出聊天室。"
+        }
+    ]
+]
